@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台股查詢系統</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f5f5f5;
+    text-align:center;
+    padding:40px;
+}
+
+h1{
+    color:#333;
+}
+
+input{
+    padding:10px;
+    width:250px;
+    font-size:16px;
+}
+
+button{
+    padding:10px 20px;
+    font-size:16px;
+    cursor:pointer;
+    background:#007bff;
+    color:white;
+    border:none;
+    border-radius:5px;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+.card{
+    margin-top:20px;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.2);
+    max-width:500px;
+    margin-left:auto;
+    margin-right:auto;
+    text-align:left;
+}
+
+.listBtn{
+    margin:5px;
+    background:#28a745;
+}
+</style>
+
+</head>
+<body>
+
+<h1>📈 台股查詢系統 (50家公司)</h1>
+
+<input id="stockInput" placeholder="輸入股票代號">
+<button onclick="searchStock()">查詢</button>
+
+<br><br>
+<button class="listBtn" onclick="showAllStocks()">顯示全部公司</button>
+
+<div id="result"></div>
+
+<script>
+
+const stocks = {
+
+"2330":{name:"台積電",industry:"半導體",desc:"全球最大晶圓代工廠"},
+"2317":{name:"鴻海",industry:"電子代工",desc:"全球電子代工龍頭"},
+"2454":{name:"聯發科",industry:"IC設計",desc:"手機晶片大廠"},
+"2308":{name:"台達電",industry:"電子",desc:"電源管理領導企業"},
+"2412":{name:"中華電",industry:"電信",desc:"台灣最大電信公司"},
+"2303":{name:"聯電",industry:"半導體",desc:"晶圓代工大廠"},
+"2002":{name:"中鋼",industry:"鋼鐵",desc:"台灣最大鋼鐵公司"},
+"3008":{name:"大立光",industry:"光學",desc:"手機鏡頭龍頭"},
+"2379":{name:"瑞昱",industry:"IC設計",desc:"網通IC大廠"},
+"1303":{name:"南亞",industry:"塑化",desc:"台塑集團企業"},
+
+"2881":{name:"富邦金",industry:"金融",desc:"大型金控"},
+"2882":{name:"國泰金",industry:"金融",desc:"大型金控"},
+"2886":{name:"兆豐金",industry:"金融",desc:"公股金控"},
+"2891":{name:"中信金",industry:"金融",desc:"民營金控"},
+"2884":{name:"玉山金",industry:"金融",desc:"知名金控"},
+
+"3711":{name:"日月光投控",industry:"半導體",desc:"全球封測龍頭"},
+"6669":{name:"緯穎",industry:"伺服器",desc:"雲端設備供應商"},
+"2357":{name:"華碩",industry:"電腦",desc:"電腦品牌大廠"},
+"2382":{name:"廣達",industry:"電子代工",desc:"筆電代工大廠"},
+"3231":{name:"緯創",industry:"電子代工",desc:"電子製造服務"},
+
+"4938":{name:"和碩",industry:"電子代工",desc:"電子產品組裝"},
+"8299":{name:"群聯",industry:"IC設計",desc:"NAND控制晶片"},
+"2345":{name:"智邦",industry:"網通",desc:"交換器大廠"},
+"3443":{name:"創意",industry:"IC設計",desc:"ASIC服務"},
+"6531":{name:"愛普",industry:"半導體",desc:"記憶體設計"},
+
+"3034":{name:"聯詠",industry:"IC設計",desc:"驅動IC龍頭"},
+"3189":{name:"景碩",industry:"PCB",desc:"IC載板供應商"},
+"3037":{name:"欣興",industry:"PCB",desc:"IC載板大廠"},
+"2360":{name:"致茂",industry:"設備",desc:"量測設備廠"},
+"2408":{name:"南亞科",industry:"記憶體",desc:"DRAM大廠"},
+
+"2344":{name:"華邦電",industry:"記憶體",desc:"記憶體公司"},
+"2327":{name:"國巨",industry:"被動元件",desc:"全球被動元件大廠"},
+"3035":{name:"智原",industry:"IC設計",desc:"ASIC服務公司"},
+"4904":{name:"遠傳",industry:"電信",desc:"電信三雄之一"},
+"3045":{name:"台灣大",industry:"電信",desc:"大型電信公司"},
+
+"2603":{name:"長榮",industry:"航運",desc:"貨櫃航運龍頭"},
+"2615":{name:"萬海",industry:"航運",desc:"貨櫃航運公司"},
+"2610":{name:"華航",industry:"航空",desc:"國籍航空公司"},
+"2618":{name:"長榮航",industry:"航空",desc:"國際航空公司"},
+"2207":{name:"和泰車",industry:"汽車",desc:"Toyota總代理"},
+
+"2201":{name:"裕隆",industry:"汽車",desc:"汽車製造商"},
+"5871":{name:"中租-KY",industry:"租賃",desc:"亞洲租賃龍頭"},
+"2912":{name:"統一超",industry:"零售",desc:"7-ELEVEN經營商"},
+"1216":{name:"統一",industry:"食品",desc:"食品龍頭"},
+"6505":{name:"台塑化",industry:"石化",desc:"大型石化公司"},
+
+"1301":{name:"台塑",industry:"塑化",desc:"台塑集團核心企業"},
+"1326":{name:"台化",industry:"塑化",desc:"石化產品製造"},
+"1590":{name:"亞德客-KY",industry:"機械",desc:"氣動元件龍頭"},
+"4763":{name:"材料-KY",industry:"化工",desc:"化學材料供應商"},
+"3017":{name:"奇鋐",industry:"散熱",desc:"AI散熱概念股"},
+
+"2383":{name:"台光電",industry:"PCB",desc:"銅箔基板龍頭"}
+};
+
+function searchStock(){
+
+    const code=document.getElementById("stockInput").value.trim();
+    const result=document.getElementById("result");
+
+    if(stocks[code]){
+        const s=stocks[code];
+
+        result.innerHTML=`
+        <div class="card">
+            <h2>${s.name} (${code})</h2>
+            <p><b>產業：</b>${s.industry}</p>
+            <p><b>公司簡介：</b>${s.desc}</p>
+        </div>
+        `;
+    }
+    else{
+        result.innerHTML=`
+        <div class="card">
+        ❌ 查無此股票代號
+        </div>
+        `;
+    }
+}
+
+function showAllStocks(){
+
+    let html=`<div class="card"><h2>50家公司列表</h2>`;
+
+    for(let code in stocks){
+        html+=`
+        <p>
+        <b>${code}</b> -
+        ${stocks[code].name}
+        (${stocks[code].industry})
+        </p>
+        `;
+    }
+
+    html+=`</div>`;
+
+    document.getElementById("result").innerHTML=html;
+}
+
+</script>
+
+</body>
+</html>
